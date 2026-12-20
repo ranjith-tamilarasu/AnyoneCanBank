@@ -1,0 +1,55 @@
+replicaCount: 1
+
+image:
+  repository: artifactory-nginx:8083/anyonecanbank-docker-local/anyonecanbank-app
+  tag: "1.1.0"
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: jfrog-registry
+
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+
+database:
+  host: db-svc
+  port: 5432
+  name: anyonecanbank
+  existingSecret: dbsecret
+  usernameKey: POSTGRES_USER
+  passwordKey: POSTGRES_PASSWORD
+
+appSecrets:
+  existingSecret: anyonecanbank-app
+  jwtKey: JWT_SECRET
+  adminUsernameKey: ADMIN_USERNAME
+  adminPasswordKey: ADMIN_PASSWORD
+
+probes:
+  startup:
+    enabled: true
+    path: /actuator/health
+    periodSeconds: 5
+    failureThreshold: 30
+  readiness:
+    enabled: true
+    path: /actuator/health
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  liveness:
+    enabled: true
+    path: /actuator/health
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

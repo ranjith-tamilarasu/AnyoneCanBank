@@ -1,0 +1,6 @@
+apiVersion: v2
+name: app-backend
+description: Helm chart for App backend
+type: application
+version: 0.1.1
+appVersion: "1.1.0"

@@ -1,0 +1,24 @@
+# Local environment and secrets
+.env
+.env.*
+*.log
+logs/
+
+# Build dependencies and output
+node_modules/
+target/
+
+#helm pack
+*.gz
+*.tgz
+
+# Local backups and infrastructure
+backup/
+jfrog-nginx/
+docker-compose.backend.yml
+kind-cluster-config.yaml
+
+# IDE files
+.idea/
+.vscode/
+.DS_Store

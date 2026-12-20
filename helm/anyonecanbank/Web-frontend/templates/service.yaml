@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-svc
+  labels:
+    app: anyonecanbank-web-svc
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app: anyonecanbank-web
+  ports:
+    - name: web
+      port: {{ .Values.service.port }}
+      targetPort: {{ .Values.service.targetPort }}
+      protocol: TCP
