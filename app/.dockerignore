@@ -1,9 +1,7 @@
-target/
-.git/
-.gitignore
-.vscode/
-.idea/
+.git
+.github
+.idea
+.vscode
 *.log
-logs/
-docker-compose*.yml
-Dockerfile*
+.env
+.env.*
