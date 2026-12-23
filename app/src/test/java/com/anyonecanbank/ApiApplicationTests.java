@@ -1,4 +1,4 @@
-package com.banking.api;
+package com.anyonecanbank;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
