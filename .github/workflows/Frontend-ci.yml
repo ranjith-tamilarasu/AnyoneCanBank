@@ -14,19 +14,20 @@ permissions:
 
 jobs:
   frontend-build-test:
-    name: Frontend - Build and Validate
+    name: Frontend - Build and Package
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout source (SHA-256)
         env:
-         GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
-         git init --object-format=sha256
-         git remote add origin https://github.com/${{ github.repository }}.git
-         AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
-         git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --depth=1 origin +refs/heads/main:refs/remotes/origin/main
-         git checkout -B main FETCH_HEAD
+          git init --object-format=sha256
+          git remote add origin https://github.com/${{ github.repository }}.git
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --depth=1 origin "$SOURCE_SHA"
+          git checkout FETCH_HEAD
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -43,5 +44,47 @@ jobs:
         working-directory: web
         run: npm run build
 
+      - name: Upload Docker build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-docker-files-upload
+          path: |
+            web/dist/
+            web/Dockerfile
+          if-no-files-found: error
+          retention-days: 1
+
+  frontend-docker-publish:
+    name: Frontend - Docker Build and JFrog Publish
+    needs: frontend-build-test
+    runs-on: [self-hosted, windows, x64, cd-pipeline]
+
+    steps:
+      - name: Download Docker build files
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-docker-files-upload
+          path: web
+
       - name: Build Docker image
-        run: docker build -t anyonecanbank-web:ci ./web
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          docker build -t anyonecanbank-web:1.0.0 ./web
+
+      - name: Tag image for JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          docker tag anyonecanbank-web:1.0.0 artifactory.local:8083/jcr-acb-docker-github/anyonecanbank-web:1.0.0
+
+      - name: Login to JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        env:
+          JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
+          JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
+        run: |
+          docker login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
+
+      - name: Push image to JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          docker push artifactory.local:8083/jcr-acb-docker-github/anyonecanbank-web:1.0.0
