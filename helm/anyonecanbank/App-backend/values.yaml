@@ -1,8 +1,8 @@
 replicaCount: 1
 
 image:
-  repository: artifactory-nginx:8083/anyonecanbank-docker-local/anyonecanbank-app
-  tag: "1.1.0"
+  repository: artifactory-nginx:8083/jcr-acb-docker-github/anyonecanbank-app
+  tag: "1.0.0"
   pullPolicy: Always
 
 imagePullSecrets:
