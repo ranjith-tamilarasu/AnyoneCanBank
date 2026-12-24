@@ -89,7 +89,7 @@ jobs:
           JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
           JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
         run: |
-          $env:JFROG_TOKEN | docker login artifactory.local:8083 --username $env:JFROG_USERNAME --password-stdin
+          docker login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Push image to JFrog
