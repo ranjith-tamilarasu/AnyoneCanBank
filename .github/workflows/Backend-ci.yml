@@ -66,7 +66,7 @@ jobs:
           path: app
 
       - name: Verify Docker build context
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           Write-Host "Dockerfile:"
           Get-Item .\app\Dockerfile
@@ -74,17 +74,17 @@ jobs:
           Get-ChildItem .\app\target\*.jar
 
       - name: Build Docker image
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           docker build -t anyonecanbank-app:1.0.0 ./app
 
       - name: Tag image for JFrog
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           docker tag anyonecanbank-app:1.0.0 artifactory.local:8083/jcr-acb-docker-github/anyonecanbank-app:1.0.0
 
       - name: Login to JFrog
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         env:
           JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
           JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
@@ -92,6 +92,6 @@ jobs:
           $JFROG_TOKEN | docker login artifactory.local:8083 --username $JFROG_USERNAME --password-stdin
 
       - name: Push image to JFrog
-        shell: powershell
+        shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
           docker push artifactory.local:8083/jcr-acb-docker-github/anyonecanbank-app:1.0.0
