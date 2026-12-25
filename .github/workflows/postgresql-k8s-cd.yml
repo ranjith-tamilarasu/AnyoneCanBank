@@ -1,0 +1,32 @@
+name: AnyoneCanBank - PostgreSQL K8s CD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-postgresql:
+    runs-on: [self-hosted, windows, x64, cd-pipeline]
+
+    steps:
+      - name: Login to JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        env:
+          JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
+          JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
+        run: |
+          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
+
+      - name: Deploy PostgreSQL using Helm
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          helm upgrade --install postgresql oci://artifactory.local:8083/jcr-acb-helm-github/postgresql --version 0.1.0 --namespace anyonecanbank --wait --timeout 5m
+
+      - name: Verify PostgreSQL deployment
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          kubectl get pods -n anyonecanbank
+          kubectl get pvc -n anyonecanbank
+          kubectl get svc -n anyonecanbank

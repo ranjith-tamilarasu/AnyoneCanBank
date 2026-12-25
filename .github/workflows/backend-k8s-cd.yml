@@ -1,0 +1,31 @@
+name: AnyoneCanBank - Backend K8s CD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-backend:
+    runs-on: [self-hosted, windows, x64, cd-pipeline]
+
+    steps:
+      - name: Login to JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        env:
+          JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
+          JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
+        run: |
+          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
+
+      - name: Deploy backend using Helm
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          helm upgrade --install anyonecanbank-app oci://artifactory.local:8083/jcr-acb-helm-github/app-backend --version 0.1.0 --namespace anyonecanbank --set image.repository=artifactory-nginx:8083/jcr-acb-docker-github/anyonecanbank-app --set image.tag=1.0.0 --wait --timeout 5m
+
+      - name: Verify backend deployment
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          kubectl get pods -n anyonecanbank
+          kubectl get svc -n anyonecanbank
