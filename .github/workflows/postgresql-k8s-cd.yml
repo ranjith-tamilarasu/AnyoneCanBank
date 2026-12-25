@@ -17,12 +17,12 @@ jobs:
           JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
           JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
         run: |
-          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
+          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN --plain-http
 
       - name: Deploy PostgreSQL using Helm
         shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
-          helm upgrade --install postgresql oci://artifactory.local:8083/jcr-acb-helm-github/postgresql --version 0.1.0 --namespace anyonecanbank --wait --timeout 5m
+          helm upgrade --install postgresql oci://artifactory.local:8083/jcr-acb-helm-github/postgresql --version 0.1.0 --namespace anyonecanbank --wait --timeout 5m --plain-http
 
       - name: Verify PostgreSQL deployment
         shell: powershell -ExecutionPolicy Bypass -File {0}
