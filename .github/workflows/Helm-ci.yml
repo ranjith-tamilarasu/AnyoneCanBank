@@ -70,7 +70,7 @@ jobs:
           JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
           JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
         run: |
-          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
+          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN --plain-http
 
       - name: Push Helm charts to JFrog
         shell: powershell -ExecutionPolicy Bypass -File {0}
