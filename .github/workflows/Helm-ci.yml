@@ -75,6 +75,6 @@ jobs:
       - name: Push Helm charts to JFrog
         shell: powershell -ExecutionPolicy Bypass -File {0}
         run: |
-          helm push ./dist/postgresql-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github
-          helm push ./dist/app-backend-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github
-          helm push ./dist/web-frontend-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github
+          helm push ./dist/postgresql-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github --plain-http
+          helm push ./dist/app-backend-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github --plain-http
+          helm push ./dist/web-frontend-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github --plain-http
