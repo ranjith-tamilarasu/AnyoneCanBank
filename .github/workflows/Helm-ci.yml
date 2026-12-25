@@ -1,0 +1,80 @@
+name: AnyoneCanBank - Helm CI
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'helm/anyonecanbank/**'
+      - '.github/workflows/Helm-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  helm-package:
+    name: Helm Lint and Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source (SHA-256)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin https://github.com/${{ github.repository }}.git
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH" fetch --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint and package Helm charts
+        run: |
+          mkdir -p dist
+
+          helm lint ./helm/anyonecanbank/PostgreSQL
+          helm lint ./helm/anyonecanbank/App-backend
+          helm lint ./helm/anyonecanbank/Web-frontend
+
+          helm package ./helm/anyonecanbank/PostgreSQL -d ./dist
+          helm package ./helm/anyonecanbank/App-backend -d ./dist
+          helm package ./helm/anyonecanbank/Web-frontend -d ./dist
+
+      - name: Upload Helm packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: helm-packages
+          path: dist/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  helm-publish:
+    name: Publish Helm Charts to JFrog
+    needs: helm-package
+    runs-on: [self-hosted, windows, x64, cd-pipeline]
+
+    steps:
+      - name: Download Helm packages
+        uses: actions/download-artifact@v4
+        with:
+          name: helm-packages
+          path: dist
+
+      - name: Login to JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        env:
+          JFROG_USERNAME: ${{ secrets.JFROG_USERNAME }}
+          JFROG_TOKEN: ${{ secrets.JFROG_TOKEN }}
+        run: |
+          helm registry login artifactory.local:8083 --username $env:JFROG_USERNAME --password $env:JFROG_TOKEN
+
+      - name: Push Helm charts to JFrog
+        shell: powershell -ExecutionPolicy Bypass -File {0}
+        run: |
+          helm push ./dist/postgresql-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github
+          helm push ./dist/app-backend-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github
+          helm push ./dist/web-frontend-0.1.0.tgz oci://artifactory.local:8083/jcr-acb-helm-github
