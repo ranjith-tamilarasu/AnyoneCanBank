@@ -70,7 +70,7 @@ The application is deployed on a local Kubernetes cluster created using Kind.
 
 Docker images are stored in a private JFrog Artifactory Docker repository.
 
-- `anyonecanbank-app:1.1.0`
+- `anyonecanbank-app:1.0.0`
 - `anyonecanbank-web:1.0.0`
 
 Kubernetes uses an ImagePullSecret to authenticate with the private registry.
@@ -122,6 +122,7 @@ Routing rules:
 - Helm charts and releases
 - Ingress routing
 - Rolling updates
+- CI/CD Pipelines
 
 ## Future Enhancements
 
